@@ -26,9 +26,11 @@ dist-ssr
 *.sw?
 *.code-workspace
 
-readmes
+roadmaps/
 test_seed.sql
 
 supabase/.temp/
 supabase/snippets/
 supabase/.branches
+
+src/utils/test.ts

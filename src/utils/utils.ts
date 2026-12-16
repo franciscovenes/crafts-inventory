@@ -8,15 +8,15 @@ const currencyFormatter = new Intl.NumberFormat("pt-PT", {
   maximumFractionDigits: 2,
 });
 
-export function formatCurrency(value) {
+export function formatCurrency(value: number): string {
   return currencyFormatter.format(value);
 }
 
-export function useDebounce(value, delay) {
+export function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
   useEffect(() => {
-    let timerId = setTimeout(() => {
+    const timerId = setTimeout(() => {
       setDebouncedValue(value);
     }, delay);
 
