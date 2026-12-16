@@ -9,20 +9,10 @@ import FieldError from "../../components/FieldError/FieldError";
 import { useNavigate } from "react-router-dom";
 import { Copy } from "lucide-react";
 import { CircleCheck } from "lucide-react";
+import { loginSchema } from "../../features/auth/validation/loginSchema";
 
 const DEMO_EMAIL = "guest-admin@test.pt";
 const DEMO_PASSWORD = "&fVmK7QpZe7WQTjSHKaj";
-
-const loginSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, { error: "Email is required" })
-    .pipe(z.email({ error: "Must be a valid email" })),
-  password: z
-    .string({ error: "Password must be a string" })
-    .min(1, { error: "Password is required" }),
-});
 
 export default function Login() {
   const navigate = useNavigate();

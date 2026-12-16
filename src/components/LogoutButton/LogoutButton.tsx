@@ -4,10 +4,18 @@ import { useContext } from "react";
 import { AuthenticationContext } from "../../features/auth/AuthenticationContext";
 import { useNavigate } from "react-router-dom";
 
-export default function LogoutButton({ variant = "header" }) {
+export default function LogoutButton({
+  variant = "header",
+}: {
+  variant?: "header" | "sidebar";
+}) {
   const navigate = useNavigate();
 
-  const { logoutUser } = useContext(AuthenticationContext);
+  const authContext = useContext(AuthenticationContext);
+
+  if (authContext === null) return null;
+
+  const { logoutUser } = authContext;
 
   const handleLogout = async () => {
     await logoutUser();

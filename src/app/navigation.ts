@@ -17,4 +17,4 @@ export const navigation = [
     label: "Master Data",
     requiredRole: "admin",
   },
-];
+] as const;
