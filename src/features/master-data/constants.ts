@@ -13,4 +13,4 @@ export const CATEGORY_TO_DISPLAY = {
 
 export type MasterDataCategory = keyof typeof CATEGORY_TO_DISPLAY;
 export type MasterDataTable = MasterDataCategory | "colors";
-export type MasterData = { [Property in MasterDataTable]: Tables<Property>[] };
+export type MasterData = { [K in MasterDataTable]: Tables<K>[] };

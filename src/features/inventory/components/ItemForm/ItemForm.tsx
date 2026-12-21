@@ -2,10 +2,18 @@ import styles from "./ItemForm.module.css";
 import itemFields from "../../styles/ItemFields.module.css";
 import ColorLabel from "../../../../components/ColorLabel/ColorLabel";
 import { INVENTORY_STATE } from "../../constants/constants";
-import { useState } from "react";
+import {
+  useState,
+  type ChangeEvent,
+  type Dispatch,
+  type SetStateAction,
+  type SubmitEvent,
+} from "react";
 import * as z from "zod";
-import { itemSchema } from "../../validation/itemSchema";
+import { itemSchema, type ItemPayload } from "../../validation/itemSchema";
 import FieldError from "../../../../components/FieldError/FieldError";
+import type { MasterData } from "../../../master-data/constants";
+import type { DraftItem } from "../../inventoryUtils";
 
 export default function ItemForm({
   onSave,
@@ -13,6 +21,12 @@ export default function ItemForm({
   masterData,
   item,
   setItem,
+}: {
+  onSave: (validatedData: ItemPayload) => Promise<void>;
+  formId: "add-item-form" | "inventory-form";
+  masterData: MasterData;
+  item: DraftItem;
+  setItem: Dispatch<SetStateAction<DraftItem>>;
 }) {
   const {
     models,
@@ -37,9 +51,10 @@ export default function ItemForm({
     location,
   } = item;
 
-  const [zodErrors, setZodErrors] = useState(null);
+  const [zodErrors, setZodErrors] =
+    useState<z.core.$ZodErrorTree<ItemPayload> | null>(null);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const validationOutcome = itemSchema.safeParse(item);
 
@@ -54,7 +69,7 @@ export default function ItemForm({
     onSave(validationOutcome.data);
   };
 
-  const handleSelectChange = (event) => {
+  const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
     const { name, value } = event.target;
 
     setItem((prevItem) => ({
@@ -63,7 +78,7 @@ export default function ItemForm({
     }));
   };
 
-  const handleColorChange = (event) => {
+  const handleColorChange = (event: ChangeEvent<HTMLInputElement>) => {
     const colorId = Number(event.target.value);
 
     setItem((prevItem) => {
@@ -91,7 +106,7 @@ export default function ItemForm({
     });
   };
 
-  const handleFieldChange = (event) => {
+  const handleFieldChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, type, value } = event.target;
 
     const parsedValue =

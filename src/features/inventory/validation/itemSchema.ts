@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-const requiredNumber = (fieldName) =>
+const requiredNumber = (fieldName: string) =>
   z.number({
     error: (issue) =>
       issue.input === null
@@ -53,3 +53,5 @@ export const itemSchema = z.object({
     }),
   location: z.string().trim().nullable(),
 });
+
+export type ItemPayload = z.infer<typeof itemSchema>;

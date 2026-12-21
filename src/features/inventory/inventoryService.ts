@@ -1,15 +1,43 @@
+import type { Tables } from "../../lib/database.types";
 import { supabase } from "../../lib/supabase";
+import type { ItemPayload } from "./validation/itemSchema";
+
+export type InventoryItem = Omit<Tables<"items">, "search_vector"> & {
+  model: Tables<"models">["name"];
+  type: Tables<"types">["name"];
+  artisan: Tables<"artisans">["name"];
+  state: Tables<"states">["name"];
+  condition: Tables<"conditions">["name"];
+  colors: Tables<"colors">[];
+};
+
+export type InventoryListItem = Pick<
+  InventoryItem,
+  "id" | "price" | "model" | "type" | "artisan" | "state"
+>;
+
+export type InventoryPage = {
+  items: InventoryListItem[];
+  total: number | null;
+};
 
 // Get items in the database, with pagination
 
-export async function getItems({ limit, page, pageSize } = {}) {
+export async function getItems({
+  limit,
+  page,
+  pageSize,
+}: {
+  limit?: number;
+  page?: number;
+  pageSize?: number;
+} = {}): Promise<InventoryPage> {
   let query = supabase
     .from("items")
     .select(
       `
       id,
       price,
-      created_at,
       models (
       name
       ),
@@ -55,7 +83,7 @@ export async function getItems({ limit, page, pageSize } = {}) {
 
 // Get item details by id
 
-export async function getItemById(id) {
+export async function getItemById(id: number): Promise<InventoryItem | null> {
   const { data, error } = await supabase
     .from("items")
     .select(
@@ -110,14 +138,17 @@ export async function getItemById(id) {
 
 // Update item by id
 
-export async function updateItemById(id, validatedData) {
+export async function updateItemById(
+  id: number,
+  validatedData: ItemPayload,
+): Promise<void> {
   const { colors, ...itemData } = validatedData;
 
   const { error } = await supabase.rpc("update_item", {
     p_item_id: id,
     p_item: {
       ...itemData,
-      color_ids: colors.map((color) => color.id) ?? [],
+      color_ids: colors.map((color) => color.id),
     },
   });
 
@@ -128,12 +159,12 @@ export async function updateItemById(id, validatedData) {
 
 // Insert new item in the database
 
-export async function insertItem(validatedData) {
+export async function insertItem(validatedData: ItemPayload): Promise<number> {
   const { colors, ...itemData } = validatedData;
   const { data: insertedId, error } = await supabase.rpc("create_item", {
     p_item: {
       ...itemData,
-      color_ids: colors.map((color) => color.id) ?? [],
+      color_ids: colors.map((color) => color.id),
     },
   });
 

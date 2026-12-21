@@ -3,4 +3,4 @@ export const INVENTORY_STATE = {
   SOLD: 2,
   RESERVED: 3,
   BEING_RESTORED: 4,
-};
+} as const;

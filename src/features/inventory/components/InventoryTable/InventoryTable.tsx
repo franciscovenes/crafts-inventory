@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
 import Badge from "../Badge/Badge";
 import styles from "./InventoryTable.module.css";
+import type { InventoryListItem } from "../../inventoryService";
 
-export default function InventoryTable({ items }) {
+export default function InventoryTable({
+  items,
+}: {
+  items: InventoryListItem[];
+}) {
   return (
     <div className={styles.container}>
       <table className={styles.table}>

@@ -1,8 +1,13 @@
+import type { InventoryListItem } from "../../inventoryService";
 import Badge from "../Badge/Badge";
 import styles from "./InventoryCards.module.css";
 import { Link } from "react-router-dom";
 
-export default function InventoryCards({ items }) {
+export default function InventoryCards({
+  items,
+}: {
+  items: InventoryListItem[];
+}) {
   return (
     <ul className={styles.container}>
       {items.map(({ id, model, artisan, type, price, state }) => (

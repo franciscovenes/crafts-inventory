@@ -3,8 +3,13 @@ import styles from "./InventoryItemDetails.module.css";
 import itemFields from "../../styles/ItemFields.module.css";
 import Badge from "../Badge/Badge";
 import ColorLabel from "../../../../components/ColorLabel/ColorLabel";
+import type { InventoryItem } from "../../inventoryService";
 
-export default function InventoryItemDetails({ item }) {
+export default function InventoryItemDetails({
+  item,
+}: {
+  item: InventoryItem;
+}) {
   const {
     artisan,
     colors,
