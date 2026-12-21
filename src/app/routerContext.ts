@@ -1,4 +1,4 @@
 import { createContext } from "react-router-dom";
-import type { CurrentUser } from "../features/auth/AuthenticationContext";
+import type { AuthUser } from "../features/auth/authService";
 
-export const authContext = createContext<CurrentUser>();
+export const authContext = createContext<AuthUser | null>();

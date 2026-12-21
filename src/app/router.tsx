@@ -24,6 +24,18 @@ type AppLoaderArgs = {
   context: RouterContextProvider;
 };
 
+export async function masterDataPageLoader({ context }: AppLoaderArgs) {
+  const user = requireActiveUser(context);
+
+  if (user.role !== "admin") {
+    throw redirect("/");
+  }
+
+  return {
+    masterData: await getMasterDataPromise(),
+  };
+}
+
 export const router = createBrowserRouter(
   [
     {
@@ -162,17 +174,7 @@ export const router = createBrowserRouter(
                       await import("../pages/MasterData/MasterData");
                     return { Component: MasterData };
                   },
-                  loader: async ({ context }: AppLoaderArgs) => {
-                    const user = requireActiveUser(context);
-
-                    if (user.role !== "admin") {
-                      throw redirect("/");
-                    }
-
-                    return {
-                      masterData: await getMasterDataPromise(),
-                    };
-                  },
+                  loader: masterDataPageLoader,
                 },
               ],
             },

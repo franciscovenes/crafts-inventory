@@ -3,9 +3,10 @@ import styles from "./MasterData.module.css";
 import { useLoaderData } from "react-router-dom";
 import MasterDataSection from "../../features/master-data/components/MasterDataSection/MasterDataSection";
 import CategoriesMenu from "../../features/master-data/components/CategoriesMenu/CategoriesMenu";
+import type { masterDataPageLoader } from "../../app/router";
 
 export default function MasterData() {
-  const { masterData } = useLoaderData();
+  const { masterData } = useLoaderData<typeof masterDataPageLoader>();
 
   return (
     <PageLayout title="Manage master data">
