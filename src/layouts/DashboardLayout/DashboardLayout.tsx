@@ -12,15 +12,14 @@ export default function DashboardLayout() {
   const authContext = useContext(AuthenticationContext);
 
   const currentUser = authContext?.currentUser ?? null;
-  const isLoading = authContext?.isLoading ?? true;
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
-    if (!isLoading && !currentUser) {
+    if (!currentUser) {
       navigate("/login", { replace: true });
     }
-  }, [isLoading, currentUser, navigate]);
+  }, [currentUser, navigate]);
 
   if (authContext === null || currentUser === null) return null;
 

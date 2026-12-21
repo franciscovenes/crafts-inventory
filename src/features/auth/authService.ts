@@ -107,10 +107,15 @@ export function subscribeToAuthChanges(
 ): () => void {
   const { data } = supabase.auth.onAuthStateChange((_event, _session) => {
     setTimeout(async () => {
+      try {
         const result = await getAuthMe();
         callback(result);
+      } catch (error) {
+        console.error(error);
+        callback(null);
+      }
     }, 0);
   });
 
-  return () => data.subscription.unsubscribe;
+  return () => data.subscription.unsubscribe();
 }
