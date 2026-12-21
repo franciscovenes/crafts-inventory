@@ -1,24 +1,40 @@
 import { CircleOff, CircleCheck } from "lucide-react";
 import styles from "./MasterDataSection.module.css";
-import { useState, useRef, useCallback } from "react";
+import {
+  useState,
+  useRef,
+  useCallback,
+  type ChangeEvent,
+  type SubmitEvent,
+} from "react";
 import { useRevalidator } from "react-router-dom";
 import AddBtn from "../AddBtn/AddBtn";
-import CheckExistence from "../CheckExistence/CheckExistence";
-import { CATEGORY_TO_DISPLAY } from "../../constants";
+import CheckExistence, {
+  type Existence,
+} from "../CheckExistence/CheckExistence";
+import { CATEGORY_TO_DISPLAY, type MasterDataCategory } from "../../constants";
 import { normalizeMasterDataValue } from "../../masterDataUtils";
 import {
   insertMasterData,
   toggleMasterDataActivation,
 } from "../../masterDataService";
+import type { Tables } from "../../../../lib/database.types";
+import { getErrorMessage } from "../../../../utils/utils";
 
-export default function MasterDataSection({ masterData, category }) {
+export default function MasterDataSection({
+  masterData,
+  category,
+}: {
+  masterData: Pick<Tables<MasterDataCategory>, "name" | "id" | "active">[];
+  category: MasterDataCategory;
+}) {
   const revalidator = useRevalidator();
 
   const hasEditedSinceSubmit = useRef(false);
 
   const [formValue, setFormValue] = useState("");
 
-  const [existence, setExistence] = useState(null);
+  const [existence, setExistence] = useState<Existence>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -26,7 +42,7 @@ export default function MasterDataSection({ masterData, category }) {
 
   const [submitMsg, setSubmitMsg] = useState({ success: false, message: "" });
 
-  const handleInputValues = (event) => {
+  const handleInputValues = (event: ChangeEvent<HTMLInputElement>) => {
     const { value } = event.target;
 
     if (!hasEditedSinceSubmit.current) {
@@ -40,11 +56,11 @@ export default function MasterDataSection({ masterData, category }) {
     setFormValue(value);
   };
 
-  const onExistenceChange = useCallback((existenceValue) => {
+  const onExistenceChange = useCallback((existenceValue: Existence) => {
     setExistence(existenceValue);
   }, []);
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     let payload = normalizeMasterDataValue(formValue);
 
@@ -88,7 +104,7 @@ export default function MasterDataSection({ masterData, category }) {
       console.error(error);
       setSubmitMsg({
         success: false,
-        message: `${payload} wasn't submitted. ${error.message} Please try again.`,
+        message: `${payload} wasn't submitted. ${getErrorMessage(error)} Please try again.`,
       });
     } finally {
       hasEditedSinceSubmit.current = false;
@@ -96,7 +112,7 @@ export default function MasterDataSection({ masterData, category }) {
     }
   };
 
-  const handleActivation = async (id) => {
+  const handleActivation = async (id: number) => {
     setIsDeactivating(true);
     try {
       await toggleMasterDataActivation(category, id);
@@ -110,21 +126,10 @@ export default function MasterDataSection({ masterData, category }) {
 
   return (
     <section className={styles.container}>
-      <h2 id={category}>{CATEGORY_TO_DISPLAY[category]}</h2>
-      <form
-        className={styles.form}
-        onSubmit={(event) => handleSubmit(event, category)}
-      >
+      <h2 id={category}>{CATEGORY_TO_DISPLAY[category].plural}</h2>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <label className={styles.labelField} htmlFor={`${category}-label`}>
-          {`
-          New ${
-            category === "states"
-              ? CATEGORY_TO_DISPLAY[category][0].toLowerCase() +
-                CATEGORY_TO_DISPLAY[category].slice(1)
-              : CATEGORY_TO_DISPLAY[category][0].toLowerCase() +
-                CATEGORY_TO_DISPLAY[category].slice(1, -1)
-          }
-          `}
+          {`New ${CATEGORY_TO_DISPLAY[category].singular}`}
         </label>
         <input
           type="text"

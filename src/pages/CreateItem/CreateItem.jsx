@@ -11,7 +11,7 @@ import { insertItem } from "../../features/inventory/inventoryService";
 import StatusMessage from "../../components/StatusMessage/StatusMessage";
 
 export default function CreateItem() {
-  let navigate = useNavigate();
+  const navigate = useNavigate();
   const { masterData } = useLoaderData();
 
   const [draftItem, setDraftItem] = useState(() => createEmptyItem(masterData));

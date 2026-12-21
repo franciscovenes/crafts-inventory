@@ -14,7 +14,7 @@ export const PRIMITIVE_FIELDS = {
   production_hours: {
     aliases: ["production_hours", "hours"],
   },
-};
+} as const;
 
 // Normalization object that maps aliases to their corresponding canonical field
 
@@ -54,7 +54,7 @@ export const CATEGORY_PRECEDENCE = [
   "conditions",
   "states",
   "colors",
-];
+] as const;
 
 export const CATEGORY_TO_FIELD = {
   models: "model",
@@ -63,7 +63,7 @@ export const CATEGORY_TO_FIELD = {
   states: "state",
   colors: "color",
   artisans: "artisan",
-};
+} as const;
 
 export const FIELD_TO_CATEGORY = Object.fromEntries(
   Object.entries(CATEGORY_TO_FIELD).map(([category, field]) => [

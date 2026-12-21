@@ -4,8 +4,15 @@ import {
   getActiveIncludingId,
   getActiveColorsIncludingItemColors,
 } from "./masterDataService";
+import type { MasterData } from "./constants";
+import type { Tables } from "../../lib/database.types";
 
-export async function getMasterDataPromise() {
+export type ItemMasterDataRefs = Pick<
+  Tables<"items">,
+  "id" | "model_id" | "type_id" | "artisan_id" | "state_id" | "condition_id"
+>;
+
+export async function getMasterDataPromise(): Promise<MasterData> {
   const [models, types, artisans, states, conditions, colors] =
     await Promise.all([
       getAll("models"),
@@ -26,7 +33,7 @@ export async function getMasterDataPromise() {
   };
 }
 
-export async function getActiveMasterDataPromise() {
+export async function getActiveMasterDataPromise(): Promise<MasterData> {
   const [models, types, artisans, states, conditions, colors] =
     await Promise.all([
       getActive("models"),
@@ -46,7 +53,10 @@ export async function getActiveMasterDataPromise() {
     colors,
   };
 }
-export async function getItemMasterDataPromise(item) {
+
+export async function getItemMasterDataPromise(
+  item: ItemMasterDataRefs,
+): Promise<MasterData> {
   const { id, model_id, type_id, artisan_id, state_id, condition_id } = item;
   const [models, types, artisans, states, conditions, colors] =
     await Promise.all([

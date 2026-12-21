@@ -3,14 +3,22 @@ import styles from "./CheckExistence.module.css";
 import { useEffect } from "react";
 import { useDebounce } from "../../../../utils/utils";
 import { normalizeMasterDataValue } from "../../masterDataUtils";
+import type { MasterDataTable } from "../../constants";
+import type { Tables } from "../../../../lib/database.types";
 
 const DELAY = 500;
+export type Existence = "exists" | "available" | null;
 
 export default function CheckExistence({
   value,
   masterData,
   existence,
   onExistenceChange,
+}: {
+  value: string;
+  masterData: Pick<Tables<MasterDataTable>, "name">[];
+  existence: Existence;
+  onExistenceChange: (existence: Existence) => void;
 }) {
   const debounced = useDebounce(value, DELAY);
 
@@ -36,7 +44,7 @@ export default function CheckExistence({
   return (
     <div className={styles.checkExistence}>
       {existence ? (
-        existence !== "exists" ? (
+        existence === "available" ? (
           <span className={`${styles.existenceMsg} ${styles.available}`}>
             <CircleCheck />
             Available
@@ -44,7 +52,7 @@ export default function CheckExistence({
         ) : (
           <span className={`${styles.existenceMsg} ${styles.exists}`}>
             <BadgeAlert />
-            Already exists. Please chose another name.
+            Already exists. Please choose another name.
           </span>
         )
       ) : null}

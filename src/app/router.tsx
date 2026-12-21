@@ -16,8 +16,13 @@ import {
 import { searchItems } from "../features/inventory/components/SearchItems/searchService";
 import { getAuthMe } from "../features/auth/authService";
 import { requireActiveUser } from "./routerGuards";
+import { searchPayloadSchema } from "../features/inventory/components/SearchItems/searchSchema";
 
 const INVENTORY_PAGE_SIZE = 5;
+
+type AppLoaderArgs = {
+  context: RouterContextProvider;
+};
 
 export const router = createBrowserRouter(
   [
@@ -27,14 +32,14 @@ export const router = createBrowserRouter(
       children: [
         {
           element: <DashboardLayout />,
-          loader: ({ context }) => {
+          loader: ({ context }: AppLoaderArgs) => {
             requireActiveUser(context);
           },
           children: [
             {
               path: "/",
               Component: Home,
-              loader: ({ context }) => {
+              loader: ({ context }: AppLoaderArgs) => {
                 requireActiveUser(context);
 
                 return {
@@ -56,30 +61,38 @@ export const router = createBrowserRouter(
 
                 const url = new URL(request.url);
                 const page = Number(url.searchParams.get("page")) || 1;
-                const searchPayload = JSON.parse(
-                  url.searchParams.get("search"),
-                );
+                const search = url.searchParams.get("search");
 
-                if (searchPayload !== null) {
+                if (search !== null) {
+                  const searchPayload = JSON.parse(search);
+
+                  // Validate payload
+                  const { success, data, error } =
+                    searchPayloadSchema.safeParse(searchPayload);
+
+                  if (!success) {
+                    throw error;
+                  }
+
                   return {
                     pageSize: INVENTORY_PAGE_SIZE,
                     dataPromise: searchItems({
-                      searchPayload,
-                      page,
-                      pageSize: INVENTORY_PAGE_SIZE,
-                    }),
-                    masterDataPromise: getMasterDataPromise(),
-                  };
-                } else {
-                  return {
-                    pageSize: INVENTORY_PAGE_SIZE,
-                    dataPromise: getItems({
+                      data,
                       page,
                       pageSize: INVENTORY_PAGE_SIZE,
                     }),
                     masterDataPromise: getMasterDataPromise(),
                   };
                 }
+
+                return {
+                  pageSize: INVENTORY_PAGE_SIZE,
+                  dataPromise: getItems({
+                    page,
+                    pageSize: INVENTORY_PAGE_SIZE,
+                  }),
+                  masterDataPromise: getMasterDataPromise(),
+                };
               },
             },
             {
@@ -119,7 +132,7 @@ export const router = createBrowserRouter(
                   Component: CreateItem,
                 };
               },
-              loader: async ({ context }) => {
+              loader: async ({ context }: AppLoaderArgs) => {
                 requireActiveUser(context);
                 return {
                   masterData: await getActiveMasterDataPromise(),
@@ -128,10 +141,10 @@ export const router = createBrowserRouter(
             },
             {
               path: "admin",
-              loader: ({ context }) => {
+              loader: ({ context }: AppLoaderArgs) => {
                 const user = requireActiveUser(context);
 
-                if (user?.role !== "admin") {
+                if (user.role !== "admin") {
                   throw redirect("/");
                 }
               },
@@ -149,7 +162,7 @@ export const router = createBrowserRouter(
                       await import("../pages/MasterData/MasterData");
                     return { Component: MasterData };
                   },
-                  loader: async ({ context }) => {
+                  loader: async ({ context }: AppLoaderArgs) => {
                     const user = requireActiveUser(context);
 
                     if (user.role !== "admin") {
@@ -185,7 +198,7 @@ export const router = createBrowserRouter(
               Component: Login,
             };
           },
-          loader: ({ context }) => {
+          loader: ({ context }: AppLoaderArgs) => {
             const user = context.get(authContext);
 
             if (user?.active) {

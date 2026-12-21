@@ -1,7 +1,7 @@
-import { redirect } from "react-router-dom";
+import { redirect, RouterContextProvider } from "react-router-dom";
 import { authContext } from "./routerContext";
 
-export function requireActiveUser(context) {
+export function requireActiveUser(context: RouterContextProvider) {
   const user = context.get(authContext);
 
   if (!user?.active) {
