@@ -1,10 +1,9 @@
 import styles from "./UserGreeting.module.css";
-import { useContext } from "react";
-import { AuthenticationContext } from "../../features/auth/AuthenticationContext";
+
+import { useAuth } from "../../features/auth/AuthenticationContext";
 
 export default function UserGreeting() {
-  const authContext = useContext(AuthenticationContext);
-  if (authContext === null) return null;
+  const authContext = useAuth();
 
   const { currentUser } = authContext;
   if (currentUser === null) return null;

@@ -1,42 +1,50 @@
 import { Eye, EyeOff } from "lucide-react";
 import styles from "./Login.module.css";
-import { useState, useContext } from "react";
+import { useState, type SubmitEvent } from "react";
 import "@fontsource/jetbrains-mono";
 import { ArrowRight } from "lucide-react";
-import { AuthenticationContext } from "../../features/auth/AuthenticationContext";
+import { useAuth } from "../../features/auth/AuthenticationContext";
 import * as z from "zod";
 import FieldError from "../../components/FieldError/FieldError";
 import { useNavigate } from "react-router-dom";
 import { Copy } from "lucide-react";
 import { CircleCheck } from "lucide-react";
-import { loginSchema } from "../../features/auth/validation/loginSchema";
+import {
+  loginSchema,
+  type LoginPayload,
+} from "../../features/auth/validation/loginSchema";
+import { getErrorMessage } from "../../utils/utils";
 
 const DEMO_EMAIL = "guest-admin@test.pt";
 const DEMO_PASSWORD = "&fVmK7QpZe7WQTjSHKaj";
 
+const INITIAL_IS_COPIED_STATE = {
+  email_credential: false,
+  password_credential: false,
+};
+type IsCopiedKeys = keyof typeof INITIAL_IS_COPIED_STATE;
+
 export default function Login() {
   const navigate = useNavigate();
 
-  const { loginUser } = useContext(AuthenticationContext);
+  const { loginUser } = useAuth();
 
   const [isVisible, setIsVisible] = useState(false);
 
-  const [zodErrors, setZodErrors] = useState(null);
+  const [zodErrors, setZodErrors] =
+    useState<z.core.$ZodErrorTree<LoginPayload> | null>(null);
 
-  const [loginError, setLoginError] = useState(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [isCopied, setIsCopied] = useState({
-    email_credential: false,
-    password_credential: false,
-  });
+  const [isCopied, setIsCopied] = useState(INITIAL_IS_COPIED_STATE);
 
   const handlePasswordVisibility = () => {
     setIsVisible((prevState) => !prevState);
   };
 
-  const handleLogin = async (event) => {
+  const handleLogin = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoginError(null);
     const formData = new FormData(event.target);
@@ -81,23 +89,23 @@ export default function Login() {
     }
   };
 
-  async function writeClipboardText(text, name) {
+  async function writeClipboardText(text: string, key: IsCopiedKeys) {
     try {
       await navigator.clipboard.writeText(text);
 
       setIsCopied((prevState) => ({
         ...prevState,
-        [name]: true,
+        [key]: true,
       }));
 
       setTimeout(() => {
         setIsCopied((prevState) => ({
           ...prevState,
-          [name]: false,
+          [key]: false,
         }));
       }, 3000);
     } catch (error) {
-      console.error(error.message);
+      console.error(getErrorMessage(error));
     }
   }
   return (
@@ -154,10 +162,9 @@ export default function Login() {
             ) : (
               <button
                 className={styles.credential_icon}
-                name="email_credential"
                 aria-label="Copy email"
-                onClick={(event) =>
-                  writeClipboardText(DEMO_EMAIL, event.currentTarget.name)
+                onClick={() =>
+                  writeClipboardText(DEMO_EMAIL, "email_credential")
                 }
               >
                 <Copy />
@@ -174,10 +181,9 @@ export default function Login() {
             ) : (
               <button
                 className={styles.credential_icon}
-                name="password_credential"
                 aria-label="Copy password"
-                onClick={(event) =>
-                  writeClipboardText(DEMO_PASSWORD, event.currentTarget.name)
+                onClick={() =>
+                  writeClipboardText(DEMO_PASSWORD, "password_credential")
                 }
               >
                 <Copy />

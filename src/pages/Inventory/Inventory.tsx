@@ -6,9 +6,11 @@ import { Suspense } from "react";
 import InventoryCards from "../../features/inventory/components/InventoryCards/InventoryCards";
 import Pagination from "../../features/inventory/components/Pagination/Pagination";
 import SearchItems from "../../features/inventory/components/SearchItems/SearchItems";
+import type { inventoryLoader } from "./Inventory.loader";
 
 export default function Inventory() {
-  const { pageSize, dataPromise, masterDataPromise } = useLoaderData();
+  const { pageSize, dataPromise, masterDataPromise } =
+    useLoaderData<typeof inventoryLoader>();
 
   const navigation = useNavigation();
 
@@ -26,7 +28,7 @@ export default function Inventory() {
           <Await resolve={dataPromise}>
             {({ items, total }) => (
               <>
-                <Pagination total={total} pageSize={pageSize} />
+                <Pagination total={total ?? 0} pageSize={pageSize} />
                 <div className={isLoading ? styles.loading : ""}>
                   <InventoryCards items={items} />
                   <InventoryTable items={items} />

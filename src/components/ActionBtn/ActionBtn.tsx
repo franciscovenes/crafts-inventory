@@ -9,7 +9,7 @@ export default function ActionBtn({
   ...props
 }: {
   children: React.ReactNode;
-  variant: ActionBtnVariant;
+  variant?: ActionBtnVariant;
   type?: "button" | "submit";
 } & React.ComponentProps<"button">) {
   if (!styles[variant]) {

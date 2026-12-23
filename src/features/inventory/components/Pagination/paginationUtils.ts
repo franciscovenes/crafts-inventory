@@ -1,4 +1,4 @@
-export function getPager(currentPage, totalPages) {
+export function getPager(currentPage: number, totalPages: number): number[] {
   // I need a non-duplicated and sorted array
   // With page 1, currentPage, totalPages and 2 pages before and after currentPage
 
@@ -15,8 +15,11 @@ export function getPager(currentPage, totalPages) {
 }
 
 // Adds/updates the page param in the URL search params
-export function createPageLink(page, searchParams) {
+export function createPageLink(
+  page: number,
+  searchParams: URLSearchParams,
+): string {
   const params = new URLSearchParams(searchParams);
-  params.set("page", page);
+  params.set("page", String(page));
   return `?${params.toString()}`;
 }

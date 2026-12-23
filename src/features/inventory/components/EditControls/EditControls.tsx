@@ -5,7 +5,7 @@ export default function EditControls({
   mobile = false,
 }: {
   children: React.ReactNode;
-  mobile: boolean;
+  mobile?: boolean;
 }) {
   return (
     <div className={`${styles.container} ${mobile ? styles.mobileOnly : ""}`}>

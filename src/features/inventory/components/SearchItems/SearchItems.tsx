@@ -1,5 +1,13 @@
 import { Search } from "lucide-react";
-import { useState, useRef } from "react";
+import {
+  useState,
+  useRef,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type SubmitEvent,
+  type FocusEvent,
+  useMemo,
+} from "react";
 import styles from "./SearchItems.module.css";
 import { parseCurrentInput } from "./parser/parseCurrentInput";
 import {
@@ -8,40 +16,57 @@ import {
   insertMetadataToken,
   clipMetadataInput,
   deserializeSearchState,
+  type SearchState,
 } from "./searchItemsUtils";
 import SearchChip from "./SearchChip";
-import { findSuggestions } from "./suggestions/findSuggestions";
+import {
+  findSuggestions,
+  type Suggestion,
+} from "./suggestions/findSuggestions";
 import { useSearchParams } from "react-router-dom";
+import type { MasterData } from "../../../master-data/constants";
+import { parseSearchPayload, type SearchPayload } from "./searchSchema";
 
-export default function SearchItems({ masterData }) {
+const EMPTY_STATE: SearchState = {
+  tokens: [],
+  currentInput: "",
+};
+export default function SearchItems({
+  masterData,
+}: {
+  masterData: MasterData;
+}) {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const preparedMasterData = prepareMasterData(masterData);
-  const [searchState, setSearchState] = useState(() => {
-    const searchPayloadString = searchParams.get("search");
+  const preparedMasterData = useMemo(
+    () => prepareMasterData(masterData),
+    [masterData],
+  );
 
-    if (searchPayloadString !== null) {
-      const searchPayload = JSON.parse(searchPayloadString);
-      return deserializeSearchState(searchPayload, preparedMasterData);
-    }
+  const [searchState, setSearchState] = useState<SearchState>(() => {
+    const searchPayload = parseSearchPayload(searchParams);
 
-    return {
-      tokens: [],
-      currentInput: "",
-    };
+    return searchPayload
+      ? deserializeSearchState(searchPayload, preparedMasterData)
+      : EMPTY_STATE;
   });
 
   const { tokens: currentTokens, currentInput } = searchState;
 
   const [showRemovalHint, setShowRemovalHint] = useState(false);
 
-  const [suggestions, setSuggestions] = useState([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
 
-  const inputRef = useRef(null);
+  const updateSuggestions = (suggestions: Suggestion[]): void => {
+    setSuggestions(suggestions);
+    setActiveSuggestionIndex(-1);
+  };
 
-  const handleCurrentInput = (event) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleCurrentInput = (event: ChangeEvent<HTMLInputElement>) => {
     const { value } = event.target;
 
     if (currentInput !== "" && value === "") {
@@ -49,16 +74,16 @@ export default function SearchItems({ masterData }) {
       setTimeout(() => setShowRemovalHint(false), 300);
     }
 
-    const suggestions = findSuggestions(
+    const foundSuggestions = findSuggestions(
       value,
       preparedMasterData,
       currentTokens,
     );
 
-    setSuggestions(suggestions);
+    updateSuggestions(foundSuggestions);
 
     if (shouldCommitInput(value)) {
-      const { clippedInput, tokens } = parseCurrentInput(
+      const { currentInput, tokens } = parseCurrentInput(
         value,
         currentTokens,
         preparedMasterData,
@@ -67,7 +92,7 @@ export default function SearchItems({ masterData }) {
       setSearchState((prev) => ({
         ...prev,
         tokens,
-        currentInput: clippedInput,
+        currentInput,
       }));
     } else {
       setSearchState((prev) => ({
@@ -77,7 +102,7 @@ export default function SearchItems({ masterData }) {
     }
   };
 
-  const removeTokenById = (tokenId) =>
+  const removeTokenById = (tokenId: string) =>
     setSearchState((prev) => ({
       ...prev,
       tokens: prev.tokens.filter((token) => token.id !== tokenId),
@@ -89,7 +114,7 @@ export default function SearchItems({ masterData }) {
       tokens: prev.tokens.slice(0, -1),
     }));
 
-  const handleBackspaceRemoval = (event) => {
+  const handleBackspaceRemoval = (event: KeyboardEvent<HTMLInputElement>) => {
     if (
       currentInput === "" &&
       event.code === "Backspace" &&
@@ -100,41 +125,40 @@ export default function SearchItems({ masterData }) {
     }
   };
 
-  const handleSuggestionClick = (suggestion) => {
+  const handleSuggestionClick = (suggestion: Suggestion) => {
     const { field, value, candidateSequence } = suggestion;
-    insertMetadataToken(currentTokens, field, value);
-
-    const start = currentInput.length - candidateSequence.length;
-
-    const clippedInput = clipMetadataInput(
-      currentInput,
-      start,
-      candidateSequence.length,
-    );
 
     setSearchState((prev) => ({
       ...prev,
-      currentInput: clippedInput,
+      tokens: insertMetadataToken(prev.tokens, field, value),
+      currentInput: clipMetadataInput(
+        prev.currentInput,
+        prev.currentInput.length - candidateSequence.length,
+        candidateSequence.length,
+      ),
     }));
 
-    setSuggestions([]);
+    updateSuggestions([]);
 
     inputRef.current?.focus();
   };
 
-  const handleSuggestionNavigation = (event) => {
+  const handleSuggestionNavigation = (
+    event: KeyboardEvent<HTMLInputElement>,
+  ) => {
     if (event.key === "Enter" && suggestions.length > 0) {
       event.preventDefault();
-      if (activeSuggestionIndex >= 0) {
-        handleSuggestionClick(suggestions[activeSuggestionIndex]);
-        setActiveSuggestionIndex(-1);
+
+      const selectedSuggestion = suggestions[activeSuggestionIndex];
+
+      if (selectedSuggestion) {
+        handleSuggestionClick(selectedSuggestion);
       }
       return;
     }
 
     if (event.key === "Escape" && suggestions.length > 0) {
-      setSuggestions([]);
-      setActiveSuggestionIndex(-1);
+      updateSuggestions([]);
       return;
     }
 
@@ -156,22 +180,26 @@ export default function SearchItems({ masterData }) {
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const keywords = currentInput.split(/[\s,;]/).filter(Boolean);
 
-    const searchPayload = {
-      hardFilters: searchState.tokens.map(
-        ({ type, field, value, operator }) => ({
-          type,
-          field,
-          value,
-          ...(type === "primitive" && {
-            operator,
-          }),
-        }),
-      ),
+    const searchPayload: SearchPayload = {
+      hardFilters: searchState.tokens.map((token) => {
+        if (token.type === "primitive")
+          return {
+            type: "primitive",
+            field: token.field,
+            value: token.value,
+            operator: token.operator,
+          };
+        return {
+          type: "masterData",
+          field: token.field,
+          value: token.value,
+        };
+      }),
       keywords,
     };
 
@@ -187,9 +215,9 @@ export default function SearchItems({ masterData }) {
     }
   };
 
-  const handleSuggestionBlur = (event) => {
+  const handleSuggestionBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
-      setSuggestions([]);
+      updateSuggestions([]);
     }
   };
 
@@ -205,7 +233,9 @@ export default function SearchItems({ masterData }) {
               key={token.id}
               token={token}
               onRemove={removeTokenById}
-              removalHint={showRemovalHint && index == currentTokens.length - 1}
+              removalHint={
+                showRemovalHint && index === currentTokens.length - 1
+              }
             />
           ))}
           <input
@@ -231,24 +261,23 @@ export default function SearchItems({ masterData }) {
           `}
       >
         {suggestions.length > 0 &&
-          suggestions.map(({ field, value, candidateSequence }, index) => {
-            const { name, hex_code } = value;
+          suggestions.map((suggestion, index) => {
+            const { field, value } = suggestion;
+            const { name } = value;
             return (
-              <li key={`${field}-${name}`}>
+              <li key={`${field}-${value.id}`}>
                 <button
                   className={`
                     ${styles.suggestionBtn} 
                     ${index === activeSuggestionIndex ? styles.activeSuggestion : ""}
                   `}
-                  onClick={() =>
-                    handleSuggestionClick({ field, value, candidateSequence })
-                  }
+                  onClick={() => handleSuggestionClick(suggestion)}
                 >
                   <span className={styles.suggestionField}>{field}:</span>
-                  {field === "color" && (
+                  {"hex_code" in value && (
                     <span
                       className={styles.colorSwatch}
-                      style={{ "--color": hex_code }}
+                      style={{ "--color": value.hex_code }}
                       aria-hidden="true"
                     />
                   )}

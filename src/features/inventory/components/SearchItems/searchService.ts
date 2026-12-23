@@ -1,6 +1,16 @@
 import { supabase } from "../../../../lib/supabase";
+import type { InventoryPage } from "../../inventoryService";
+import type { SearchPayload } from "./searchSchema";
 
-export async function searchItems({ searchPayload, page, pageSize } = {}) {
+export async function searchItems({
+  searchPayload,
+  page,
+  pageSize,
+}: {
+  searchPayload: SearchPayload;
+  page?: number;
+  pageSize?: number;
+}): Promise<InventoryPage> {
   let query = supabase.rpc(
     "search_items",
     {

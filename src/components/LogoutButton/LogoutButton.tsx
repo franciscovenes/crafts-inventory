@@ -1,7 +1,6 @@
 import { Power } from "lucide-react";
 import styles from "./LogoutButton.module.css";
-import { useContext } from "react";
-import { AuthenticationContext } from "../../features/auth/AuthenticationContext";
+import { useAuth } from "../../features/auth/AuthenticationContext";
 import { useNavigate } from "react-router-dom";
 
 export default function LogoutButton({
@@ -11,9 +10,7 @@ export default function LogoutButton({
 }) {
   const navigate = useNavigate();
 
-  const authContext = useContext(AuthenticationContext);
-
-  if (authContext === null) return null;
+  const authContext = useAuth();
 
   const { logoutUser } = authContext;
 

@@ -1,5 +1,6 @@
-import { redirect, RouterContextProvider } from "react-router-dom";
+import { redirect, type RouterContextProvider } from "react-router-dom";
 import { authContext } from "./routerContext";
+import type { AuthUser } from "../features/auth/authService";
 
 export function requireActiveUser(context: RouterContextProvider) {
   const user = context.get(authContext);
@@ -9,4 +10,10 @@ export function requireActiveUser(context: RouterContextProvider) {
   }
 
   return user;
+}
+
+export function requireAdmin(user: AuthUser): void {
+  if (user.role !== "admin") {
+    throw redirect("/");
+  }
 }

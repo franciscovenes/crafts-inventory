@@ -1,12 +1,9 @@
-import { useContext } from "react";
 import LogoutButton from "../LogoutButton/LogoutButton";
 import styles from "./AccountPanel.module.css";
-import { AuthenticationContext } from "../../features/auth/AuthenticationContext";
+import { useAuth } from "../../features/auth/AuthenticationContext";
 
 export default function AccountPanel() {
-  const authContext = useContext(AuthenticationContext);
-
-  if (authContext === null) return null;
+  const authContext = useAuth();
 
   const { currentUser } = authContext;
 

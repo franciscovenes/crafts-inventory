@@ -3,8 +3,7 @@ import { NavLink } from "react-router-dom";
 import styles from "./Sidebar.module.css";
 import { X } from "lucide-react";
 import AccountPanel from "../AccountPanel/AccountPanel";
-import { useContext } from "react";
-import { AuthenticationContext } from "../../features/auth/AuthenticationContext";
+import { useAuth } from "../../features/auth/AuthenticationContext";
 
 export default function Sidebar({
   className,
@@ -15,9 +14,8 @@ export default function Sidebar({
   isSidebarOpen: boolean;
   onClose: () => void;
 }) {
-  const authContext = useContext(AuthenticationContext);
+  const authContext = useAuth();
 
-  if (authContext === null) return null;
   const { currentUser } = authContext;
 
   if (currentUser === null) return null;

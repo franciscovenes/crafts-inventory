@@ -9,15 +9,23 @@ import { createEmptyItem } from "../../features/inventory/inventoryUtils";
 import EditControls from "../../features/inventory/components/EditControls/EditControls";
 import { insertItem } from "../../features/inventory/inventoryService";
 import StatusMessage from "../../components/StatusMessage/StatusMessage";
+import type { ItemPayload } from "../../features/inventory/validation/itemSchema";
+import type { createItemLoader } from "./CreateItem.loader";
+import { getErrorMessage } from "../../utils/utils";
+import type { StatusMessageData } from "../../components/StatusMessage/constants";
+
+type SubmitError = StatusMessageData & {
+  message: string;
+};
 
 export default function CreateItem() {
   const navigate = useNavigate();
-  const { masterData } = useLoaderData();
+  const { masterData } = useLoaderData<typeof createItemLoader>();
 
   const [draftItem, setDraftItem] = useState(() => createEmptyItem(masterData));
-  const [submitError, setSubmitError] = useState(null);
+  const [submitError, setSubmitError] = useState<SubmitError | null>(null);
 
-  const handleInsertItem = async (validatedData) => {
+  const handleInsertItem = async (validatedData: ItemPayload) => {
     setSubmitError(null);
 
     try {
@@ -28,15 +36,16 @@ export default function CreateItem() {
           message: {
             type: "success",
             text: `Item created successfully.`,
-          },
+          } satisfies StatusMessageData,
         },
       });
     } catch (error) {
       console.error(error);
+
       setSubmitError({
         type: "error",
         text: "Unable to create item. Please try again",
-        message: error.message,
+        message: getErrorMessage(error),
       });
     }
   };

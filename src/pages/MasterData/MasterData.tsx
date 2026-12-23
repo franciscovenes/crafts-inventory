@@ -3,7 +3,7 @@ import styles from "./MasterData.module.css";
 import { useLoaderData } from "react-router-dom";
 import MasterDataSection from "../../features/master-data/components/MasterDataSection/MasterDataSection";
 import CategoriesMenu from "../../features/master-data/components/CategoriesMenu/CategoriesMenu";
-import type { masterDataPageLoader } from "../../app/router";
+import type { masterDataPageLoader } from "./MasterData.loader";
 
 export default function MasterData() {
   const { masterData } = useLoaderData<typeof masterDataPageLoader>();

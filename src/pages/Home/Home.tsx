@@ -1,13 +1,14 @@
 import styles from "./Home.module.css";
 import { Await, Link, useLoaderData } from "react-router-dom";
 import { Suspense } from "react";
-import PageLayout from "../../layouts/PageLayout/PageLayout.jsx";
-import InventoryTable from "../../features/inventory/components/InventoryTable/InventoryTable.jsx";
-import InventoryCards from "../../features/inventory/components/InventoryCards/InventoryCards.jsx";
+import PageLayout from "../../layouts/PageLayout/PageLayout";
+import InventoryTable from "../../features/inventory/components/InventoryTable/InventoryTable";
+import InventoryCards from "../../features/inventory/components/InventoryCards/InventoryCards";
 import { ArrowRight } from "lucide-react";
+import type { homePageLoader } from "./Home.loader";
 
 export default function Home() {
-  const { recentItemsPromise } = useLoaderData();
+  const { recentItemsPromise } = useLoaderData<typeof homePageLoader>();
 
   return (
     <PageLayout title="Dashboard">

@@ -3,7 +3,13 @@ import styles from "./Pagination.module.css";
 import { getPager, createPageLink } from "./paginationUtils";
 import { Fragment } from "react";
 
-export default function Pagination({ total, pageSize }) {
+export default function Pagination({
+  total,
+  pageSize,
+}: {
+  total: number;
+  pageSize: number;
+}) {
   const [searchParams] = useSearchParams();
 
   const totalPages = Math.ceil(total / pageSize);

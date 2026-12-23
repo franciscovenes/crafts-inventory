@@ -3,38 +3,18 @@ import {
   redirect,
   RouterContextProvider,
 } from "react-router-dom";
-import { authContext } from "./routerContext";
+import { authContext, type AppLoaderArgs } from "./routerContext";
 import Home from "../pages/Home/Home";
 import DashboardLayout from "../layouts/DashboardLayout/DashboardLayout";
 import AppLayout from "../layouts/AppLayout/AppLayout";
-import { getItems, getItemById } from "../features/inventory/inventoryService";
-import {
-  getMasterDataPromise,
-  getActiveMasterDataPromise,
-  getItemMasterDataPromise,
-} from "../features/master-data/masterDataLoaders";
-import { searchItems } from "../features/inventory/components/SearchItems/searchService";
 import { getAuthMe } from "../features/auth/authService";
-import { requireActiveUser } from "./routerGuards";
-import { searchPayloadSchema } from "../features/inventory/components/SearchItems/searchSchema";
-
-const INVENTORY_PAGE_SIZE = 5;
-
-type AppLoaderArgs = {
-  context: RouterContextProvider;
-};
-
-export async function masterDataPageLoader({ context }: AppLoaderArgs) {
-  const user = requireActiveUser(context);
-
-  if (user.role !== "admin") {
-    throw redirect("/");
-  }
-
-  return {
-    masterData: await getMasterDataPromise(),
-  };
-}
+import { requireActiveUser, requireAdmin } from "./routerGuards";
+import { homePageLoader } from "../pages/Home/Home.loader";
+import { masterDataPageLoader } from "../pages/MasterData/MasterData.loader";
+import { dashboardLayoutLoader } from "../layouts/DashboardLayout/DashboardLayout.loader";
+import { inventoryLoader } from "../pages/Inventory/Inventory.loader";
+import { inventoryItemLoader } from "../pages/InventoryItem/InventoryItem.loader";
+import { createItemLoader } from "../pages/CreateItem/CreateItem.loader";
 
 export const router = createBrowserRouter(
   [
@@ -44,20 +24,12 @@ export const router = createBrowserRouter(
       children: [
         {
           element: <DashboardLayout />,
-          loader: ({ context }: AppLoaderArgs) => {
-            requireActiveUser(context);
-          },
+          loader: dashboardLayoutLoader,
           children: [
             {
               path: "/",
               Component: Home,
-              loader: ({ context }: AppLoaderArgs) => {
-                requireActiveUser(context);
-
-                return {
-                  recentItemsPromise: getItems({ limit: 5 }),
-                };
-              },
+              loader: homePageLoader,
             },
             {
               path: "inventory",
@@ -68,44 +40,7 @@ export const router = createBrowserRouter(
                   Component: Inventory,
                 };
               },
-              loader: ({ request, context }) => {
-                requireActiveUser(context);
-
-                const url = new URL(request.url);
-                const page = Number(url.searchParams.get("page")) || 1;
-                const search = url.searchParams.get("search");
-
-                if (search !== null) {
-                  const searchPayload = JSON.parse(search);
-
-                  // Validate payload
-                  const { success, data, error } =
-                    searchPayloadSchema.safeParse(searchPayload);
-
-                  if (!success) {
-                    throw error;
-                  }
-
-                  return {
-                    pageSize: INVENTORY_PAGE_SIZE,
-                    dataPromise: searchItems({
-                      data,
-                      page,
-                      pageSize: INVENTORY_PAGE_SIZE,
-                    }),
-                    masterDataPromise: getMasterDataPromise(),
-                  };
-                }
-
-                return {
-                  pageSize: INVENTORY_PAGE_SIZE,
-                  dataPromise: getItems({
-                    page,
-                    pageSize: INVENTORY_PAGE_SIZE,
-                  }),
-                  masterDataPromise: getMasterDataPromise(),
-                };
-              },
+              loader: inventoryLoader,
             },
             {
               path: "inventory/:id",
@@ -114,26 +49,7 @@ export const router = createBrowserRouter(
                   await import("../pages/InventoryItem/InventoryItem");
                 return { Component: InventoryItem };
               },
-              loader: async ({ params, context }) => {
-                requireActiveUser(context);
-
-                const { id } = params;
-
-                if (!/^\d+$/.test(id ?? "")) {
-                  throw redirect("/not-found");
-                }
-
-                const itemPromise = getItemById(Number(id));
-                const item = await itemPromise;
-
-                if (!item) {
-                  throw redirect("/not-found");
-                }
-                return {
-                  itemPromise,
-                  masterDataPromise: getItemMasterDataPromise(item),
-                };
-              },
+              loader: inventoryItemLoader,
             },
             {
               path: "create",
@@ -144,21 +60,14 @@ export const router = createBrowserRouter(
                   Component: CreateItem,
                 };
               },
-              loader: async ({ context }: AppLoaderArgs) => {
-                requireActiveUser(context);
-                return {
-                  masterData: await getActiveMasterDataPromise(),
-                };
-              },
+              loader: createItemLoader,
             },
             {
               path: "admin",
               loader: ({ context }: AppLoaderArgs) => {
                 const user = requireActiveUser(context);
 
-                if (user.role !== "admin") {
-                  throw redirect("/");
-                }
+                requireAdmin(user);
               },
               children: [
                 {

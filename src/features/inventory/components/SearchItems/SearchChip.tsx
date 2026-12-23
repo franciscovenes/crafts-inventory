@@ -1,6 +1,16 @@
 import { X } from "lucide-react";
 import styles from "./SearchChip.module.css";
-export default function SearchChip({ token, onRemove, removalHint }) {
+import type { SearchToken } from "./searchItemsUtils";
+
+export default function SearchChip({
+  token,
+  onRemove,
+  removalHint,
+}: {
+  token: SearchToken;
+  onRemove: (tokenId: string) => void;
+  removalHint: boolean;
+}) {
   return (
     <span
       className={`${styles.chip} ${
