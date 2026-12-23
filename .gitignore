@@ -26,7 +26,7 @@ dist-ssr
 *.sw?
 *.code-workspace
 
-readmes
+releases/
 test_seed.sql
 
 supabase/.temp/

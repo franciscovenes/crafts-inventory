@@ -1,0 +1,46 @@
+import { Outlet, useNavigate, useNavigation } from "react-router-dom";
+import Header from "../../components/Header/Header";
+import Sidebar from "../../components/Sidebar/Sidebar";
+import styles from "./DashboardLayout.module.css";
+import { useState, useEffect } from "react";
+import { useAuth } from "../../features/auth/AuthenticationContext";
+
+export default function DashboardLayout() {
+  const navigation = useNavigation();
+  const navigate = useNavigate();
+
+  const { currentUser } = useAuth();
+
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser) {
+      navigate("/login", { replace: true });
+    }
+  }, [currentUser, navigate]);
+
+  if (currentUser === null) return null;
+
+  return (
+    <div className={styles.container}>
+      <Header className={styles.header} onOpen={() => setIsSidebarOpen(true)} />
+      <Sidebar
+        className={styles.sidebar}
+        isSidebarOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+      {isSidebarOpen && (
+        <div
+          className={styles.overlay}
+          onClick={() => setIsSidebarOpen(false)}
+        ></div>
+      )}
+
+      <main className={styles.main}>
+        {navigation.state === "loading" && <div>Loading...</div>}
+        {/* Page content */}
+        <Outlet />
+      </main>
+    </div>
+  );
+}
