@@ -32,5 +32,3 @@ test_seed.sql
 supabase/.temp/
 supabase/snippets/
 supabase/.branches
-
-releases
