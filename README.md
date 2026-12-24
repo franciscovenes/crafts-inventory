@@ -2,7 +2,7 @@
 
 A web application that simplifies inventory management for a group of artisans.
 
-**[Live demo](https://crafts-inventory.netlify.app/)** · **[Source code](https://github.com/franciscovenes/crafts-inventory)** · **[Release notes](releases/)**
+**[Live demo](https://crafts-inventory.netlify.app/)** · **[Source code](https://github.com/franciscovenes/crafts-inventory)** · **[Release notes](https://github.com/franciscovenes/crafts-inventory/releases)**
 
 **Demo account (admin access, so you can try every feature):**
 
